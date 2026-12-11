@@ -1,6 +1,6 @@
 [project]
 name = "shizhen"
-version = "1.1.0"
+version = "1.1.1"
 description = "Local video sorting tool with previews, subtitles, and archive workflow."
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]

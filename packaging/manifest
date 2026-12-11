@@ -1,8 +1,8 @@
 appname               = com.huiyuanwu.shizhen
-version               = 1.1.0
+version               = 1.1.1
 display_name          = 拾帧
 desc                  = 本地视频分拣：浏览关键帧，逐条归档或移入应用回收站，支持恢复和撤回。
-changelog             = 首次发布 x86_64 单用户版，支持按目录授权。
+changelog             = 修复飞牛统一网关未登记导致桌面和 FN Connect 打开拾帧时返回 Not Found。
 platform              = x86
 source                = thirdparty
 maintainer            = huiyuanwu

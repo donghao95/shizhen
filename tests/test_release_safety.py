@@ -64,7 +64,7 @@ class ReleaseSafetyTests(unittest.TestCase):
 
     def test_gateway_operations_work_with_app_tunnel_and_stripped_host_port(self) -> None:
         with patch.dict(os.environ, {"SHIZHEN_PROXY_TOKEN": "", "SHIZHEN_REQUIRE_GATEWAY": "1",
-                                     "SHIZHEN_ALLOWED_USERID": "1000", "SHIZHEN_GATEWAY_PREFIX": "/app/com.huiyuanwu.shizhen"}), \
+                                     "SHIZHEN_ALLOWED_USERID": "1000", "SHIZHEN_GATEWAY_PREFIX": "/app/com-huiyuanwu-shizhen"}), \
              patch("shizhen.api.create_app", return_value=self.app):
             client = TestClient(build_asgi_app())
             for host, origin in (("192.0.2.44", "http://192.0.2.44:5666"),
@@ -74,10 +74,10 @@ class ReleaseSafetyTests(unittest.TestCase):
                     headers = {"Host": host, "Origin": origin, "Sec-Fetch-Site": "same-origin",
                                "X-Trim-Userid": "1000"}
                     for action in ("archive", "delete"):
-                        response = client.post(f"/app/com.huiyuanwu.shizhen/api/action/{action}", headers=headers)
+                        response = client.post(f"/app/com-huiyuanwu-shizhen/api/action/{action}", headers=headers)
                         self.assertEqual(response.status_code, 200, response.text)
                         self.assertFalse((self.source / "sample.mp4").exists())
-                        response = client.post("/app/com.huiyuanwu.shizhen/api/trash/undo-latest", headers=headers)
+                        response = client.post("/app/com-huiyuanwu-shizhen/api/trash/undo-latest", headers=headers)
                         self.assertEqual(response.status_code, 200, response.text)
                         self.assertEqual((self.source / "sample.mp4").read_bytes(), b"synthetic video")
 
@@ -179,15 +179,15 @@ class ReleaseSafetyTests(unittest.TestCase):
             self.assertIn("/api/feed-previews", app.openapi()["paths"])
 
     def test_gateway_mount_shuts_down_inner_service(self) -> None:
-        with patch.dict(os.environ, {"SHIZHEN_GATEWAY_PREFIX": "/app/com.huiyuanwu.shizhen"}), \
+        with patch.dict(os.environ, {"SHIZHEN_GATEWAY_PREFIX": "/app/com-huiyuanwu-shizhen"}), \
              patch("shizhen.api.create_app", return_value=self.app), \
              patch.object(self.service, "close", wraps=self.service.close) as close:
             gateway_app = build_asgi_app()
             with TestClient(gateway_app) as client:
-                response = client.get("/app/com.huiyuanwu.shizhen", follow_redirects=False)
+                response = client.get("/app/com-huiyuanwu-shizhen", follow_redirects=False)
                 self.assertEqual(response.status_code, 200)
-                self.assertIn('<base href="/app/com.huiyuanwu.shizhen/">', response.text)
-                self.assertEqual(client.post("/app/com.huiyuanwu.shizhen/api/nav/next", headers={"Origin": "http://testserver"}).status_code, 200)
+                self.assertIn('<base href="/app/com-huiyuanwu-shizhen/">', response.text)
+                self.assertEqual(client.post("/app/com-huiyuanwu-shizhen/api/nav/next", headers={"Origin": "http://testserver"}).status_code, 200)
                 close.assert_not_called()
             close.assert_called_once()
 

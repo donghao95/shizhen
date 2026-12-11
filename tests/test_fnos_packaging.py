@@ -12,6 +12,7 @@ from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1] / "packaging"
 APPNAME = "com.huiyuanwu.shizhen"
+GATEWAY_PREFIX = "/app/com-huiyuanwu-shizhen"
 
 
 class PackageFilesTests(unittest.TestCase):
@@ -25,7 +26,9 @@ class PackageFilesTests(unittest.TestCase):
         resource = json.loads((PACKAGE / "config/resource").read_text())
         self.assertEqual(set(resource["api-scope"]), {"trim.file.sharedAccess", "trim.file.userAcl"})
         ui = json.loads((PACKAGE / "app/ui/config").read_text())[".url"][manifest["desktop_applaunchname"]]
-        self.assertEqual(ui["gatewayPrefix"], f"/app/{APPNAME}")
+        self.assertEqual(ui["gatewayPrefix"], GATEWAY_PREFIX)
+        self.assertEqual(ui["url"], GATEWAY_PREFIX)
+        self.assertEqual(ui["gatewaySocket"], "app.sock")
 
 
 @unittest.skipUnless(os.name == "posix" and sys.platform == "linux" and os.getuid() != 0, "Linux package-user test")
@@ -99,7 +102,7 @@ class PackageLifecycleTests(unittest.TestCase):
         for line in ("user:www-data:rw-", "group::---", "other::---"):
             self.assertIn(line, acl.splitlines())
         response = subprocess.check_output(["curl", "-fsS", "--max-time", "3", "--unix-socket", str(sock),
-                                            f"http://localhost/app/{APPNAME}/"], text=True)
+                                            f"http://localhost{GATEWAY_PREFIX}/"], text=True)
         self.assertEqual(json.loads(response), [APPNAME, str(self.owner.pw_uid), "1", "1"])
         self.invoke("main", "stop")
         self.assertEqual(self.invoke("main", "status", check=False).returncode, 3)
