@@ -1,0 +1,15 @@
+{
+  ".url": {
+    "com.huiyuanwu.shizhen.main": {
+      "title": "拾帧",
+      "desc": "本地视频分拣：浏览关键帧，逐条归档或移入应用回收站，支持恢复和撤回。",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "gatewayPrefix": "/app/com.huiyuanwu.shizhen",
+      "gatewaySocket": "app.sock",
+      "url": "/app/com.huiyuanwu.shizhen",
+      "allUsers": true
+    }
+  }
+}

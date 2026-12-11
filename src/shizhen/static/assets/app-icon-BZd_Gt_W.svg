@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">拾帧 · 定帧 · 白底</title>
+  <desc id="desc">纯白圆角底板上，深色审阅窗口与陶红色的当前画帧。</desc>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#FFFFFF"/>
+  <g transform="translate(12.8 12.8) scale(.9)">
+    <path id="window" d="M116 76H72C54.327 76 40 90.327 40 108V176C40 193.673 54.327 208 72 208H184C201.673 208 216 193.673 216 176V120H188V174C188 177.314 185.314 180 182 180H74C70.686 180 68 177.314 68 174V110C68 106.686 70.686 104 74 104H116Z" fill="#493932"/>
+    <rect id="frame" x="136" y="48" width="80" height="45" rx="7" fill="#C57048"/>
+  </g>
+</svg>

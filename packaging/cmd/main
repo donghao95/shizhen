@@ -1,0 +1,86 @@
+#!/bin/bash
+# fnOS controls a single process owned by the dedicated package account.
+set -euo pipefail
+umask 077
+case "${1:-}" in start|stop|status) action=$1 ;; *) exit 1 ;; esac
+if [[ ! -d ${TRIM_PKGVAR:-}/runtime ]]; then
+    case "$action" in stop) exit 0 ;; status) exit 3 ;; esac
+fi
+: "${TRIM_APPNAME:?}" "${TRIM_APPDEST:?}" "${TRIM_PKGETC:?}" "${TRIM_PKGVAR:?}" "${TRIM_USERNAME:?}"
+fail() {
+    printf '%s\n' "$1" >&2
+    [[ -z ${TRIM_TEMP_LOGFILE:-} ]] || printf '%s\n' "$1" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+}
+[[ $EUID != 0 && $(id -un) == "$TRIM_USERNAME" ]] || fail '请通过应用中心使用拾帧专用账号运行'
+RUNTIME="$TRIM_PKGVAR/runtime"
+PYTHON="$TRIM_PKGVAR/venv/bin/python"
+SERVER="$TRIM_APPDEST/serve.py"
+SOCKET="$TRIM_APPDEST/app.sock"
+PID_FILE="$RUNTIME/shizhen.pid"
+LOG_FILE="$RUNTIME/logs/launcher.log"
+# Serialize lifecycle invocations. Never pass the lock into the server.
+exec 9>"$RUNTIME/lifecycle.lock"
+flock -x 9
+is_server() {
+    local pid="$1" argv
+    [[ "$pid" =~ ^[1-9][0-9]*$ ]] && [[ $(stat -c %u "/proc/$pid" 2>/dev/null) == "$EUID" ]] || return 1
+    mapfile -d '' -t argv < "/proc/$pid/cmdline" 2>/dev/null || return 1
+    [[ ${argv[0]:-} == "$PYTHON" && ${argv[1]:-} == '-I' && ${argv[2]:-} == "$SERVER" && ${argv[3]:-} == "$SOCKET" ]]
+}
+server_pid() {
+    local pid
+    if [[ -f "$PID_FILE" ]] && read -r pid < "$PID_FILE" && is_server "$pid"; then
+        echo "$pid"; return 0
+    fi
+    while read -r pid; do
+        if is_server "$pid"; then echo "$pid"; return 0; fi
+    done < <(pgrep -u "$EUID" -f '/serve[.]py' || :)
+    return 1
+}
+healthy() {
+    [[ -S "$SOCKET" ]] && [[ $(curl --silent --max-time 1 --unix-socket "$SOCKET" -o /dev/null -w '%{http_code}' "http://localhost/app/$TRIM_APPNAME/") == 200 ]]
+}
+terminate_server() {
+    local pid=$1
+    if is_server "$pid"; then kill -TERM "$pid" 2>/dev/null || :; fi
+    for ((i=0; i<100; i++)); do is_server "$pid" || return 0; sleep 0.1; done
+    if is_server "$pid"; then kill -KILL "$pid" 2>/dev/null || :; fi
+}
+pid=$(server_pid || :)
+case "$action" in
+    status) [[ -n "$pid" ]] && healthy && exit 0; exit 3 ;;
+    stop)
+        if [[ -n "$pid" ]]; then
+            socket_id=$(stat -c '%u:%d:%i' -- "$SOCKET" 2>/dev/null || :)
+            terminate_server "$pid"
+            if [[ -S "$SOCKET" && ! -L "$SOCKET" && "$socket_id" == "$EUID:"* && $(stat -c '%u:%d:%i' -- "$SOCKET") == "$socket_id" ]]; then
+                rm -f -- "$SOCKET"
+            fi
+        fi
+        rm -f -- "$PID_FILE"
+        exit 0 ;;
+esac
+if [[ -n "$pid" ]]; then healthy && exit 0; fail '当前拾帧进程未就绪，请停止后重试'; fi
+[[ -n ${TRIM_API_TOKEN:-} ]] || fail '缺少飞牛目录授权凭据，请检查应用权限'
+owner_file="$TRIM_PKGETC/owner.uid"
+[[ -r "$owner_file" ]] && read -r owner < "$owner_file" && [[ "$owner" =~ ^[1-9][0-9]{3,9}$ && "$owner" != 65534 ]] && getent passwd "$owner" >/dev/null || fail '绑定账号不存在，请检查安装设置'
+[[ -x "$PYTHON" && -f "$SERVER" ]] || fail '应用运行文件缺失，请重新安装完整 FPK'
+export SHIZHEN_FNOS_STORE=1 SHIZHEN_REQUIRE_GATEWAY=1 SHIZHEN_ALLOWED_USERID="$owner" SHIZHEN_GATEWAY_PREFIX="/app/$TRIM_APPNAME"
+export SHIZHEN_PROJECT_ROOT="$TRIM_APPDEST/server" SHIZHEN_DATA_DIR="$RUNTIME" SHIZHEN_LOG_DIR="$RUNTIME/logs"
+export SHIZHEN_SCRIPTS_DIR="$SHIZHEN_PROJECT_ROOT/scripts" SHIZHEN_PYTHON="$PYTHON" SHIZHEN_ENABLE_FEED=0
+export XDG_CACHE_HOME="$RUNTIME/cache" HF_HOME="$RUNTIME/models"
+unset SHIZHEN_PROXY_TOKEN
+mkdir -p "$RUNTIME/logs"
+if [[ -f "$LOG_FILE" && $(stat -c %s "$LOG_FILE") -gt 4194304 ]]; then mv -fT -- "$LOG_FILE" "$LOG_FILE.1"; fi
+setsid "$PYTHON" -I "$SERVER" "$SOCKET" 9>&- </dev/null >>"$LOG_FILE" 2>&1 &
+pid=$!
+printf '%s\n' "$pid" > "$PID_FILE"
+for ((i=0; i<120; i++)); do
+    if is_server "$pid" && healthy; then exit 0; fi
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.25
+done
+terminate_server "$pid"
+rm -f -- "$PID_FILE"
+fail '拾帧启动失败，请检查应用日志中的 Socket 和运行时错误'

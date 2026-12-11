@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 虚拟环境
+.venv/
+.venv-*/
+.venv311/
+.venv313/
+
+# 运行时数据
+.runtime/
+logs/
+var/
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# 本地备份
+_nas-migration-backup-*/
+*.bak
+
+# 构建产物
+dist/
+build/
+.release/
+config.local.yaml
+*.local.yaml
+.env
+.env.*
+!.env.example
+packaging/app.env
+
+# 前端（Vue 3 + Vite）
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*

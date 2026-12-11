@@ -1,0 +1,4 @@
+#!/bin/bash
+
+set -e
+bash "$(dirname "$0")/setup" install >> "${TRIM_TEMP_LOGFILE:-/dev/stderr}" 2>&1

@@ -1,0 +1,15 @@
+appname               = com.huiyuanwu.shizhen
+version               = 1.1.0
+display_name          = 拾帧
+desc                  = 本地视频分拣：浏览关键帧，逐条归档或移入应用回收站，支持恢复和撤回。
+changelog             = 首次发布 x86_64 单用户版，支持按目录授权。
+platform              = x86
+source                = thirdparty
+maintainer            = huiyuanwu
+distributor           = huiyuanwu
+desktop_uidir         = ui
+desktop_applaunchname = com.huiyuanwu.shizhen.main
+ctl_stop              = true
+checkport             = false
+os_min_version        = 1.2.0401
+install_dep_apps       = python312

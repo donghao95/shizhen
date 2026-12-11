@@ -1,0 +1,18 @@
+[
+  {
+    "stepTitle": "选择拾帧的使用账号",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "选择一个已有的 NAS 账号作为拾帧的唯一使用者。应用以专用账号运行。安装完成后，请管理员在应用设置中授权视频源目录和归档目录，再打开拾帧检查权限。"
+      },
+      {
+        "type": "text",
+        "field": "wizard_shizhen_user",
+        "label": "NAS 账号名称",
+        "initValue": "",
+        "rules": [{ "required": true, "message": "请输入已有的 NAS 账号名称" }]
+      }
+    ]
+  }
+]

@@ -1,0 +1,120 @@
+/* ── 设计令牌：暖纸亮色 + 暖炭暗色；主色用可可墨色，不用冷绿 ── */
+
+:root {
+  color-scheme: light dark;
+
+  /* 背景与面板 */
+  --bg-top: #f7f1e7;
+  --bg-mid: #f3ead9;
+  --bg-bottom: #e9d9c0;
+  --panel: rgba(255, 253, 249, 0.92);
+  --panel-strong: rgba(255, 252, 247, 0.97);
+  --surface-soft: rgba(243, 233, 216, 0.65);
+  --surface-strong: rgba(238, 226, 204, 0.92);
+  --line: rgba(196, 172, 134, 0.55);
+  --line-strong: rgba(178, 152, 112, 0.8);
+
+  /* 文本 */
+  --text: #2a2216;
+  --text-strong: #1a140b;
+  --muted: #6d5d45;
+  --muted-soft: #8d7c62;
+
+  /* 品牌：可可墨色（贴米色纸感） */
+  --accent: #5a3d2e;
+  --accent-strong: #3f2a1e;
+  --accent-soft: rgba(90, 61, 46, 0.09);
+  --accent-soft-hover: rgba(90, 61, 46, 0.15);
+  --accent-border: rgba(90, 61, 46, 0.26);
+  --accent-contrast: #fff8f1;
+
+  --danger: #a33a2a;
+  --danger-strong: #862d20;
+  --danger-soft: rgba(163, 58, 42, 0.1);
+  --warning: #9a5c12;
+  --warning-soft: rgba(154, 92, 18, 0.12);
+  --ok: #5f6b32;
+  --ok-soft: rgba(95, 107, 50, 0.12);
+
+  /* 状态点：暖铜/橄榄，不用冷蓝绿 */
+  --tone-idle-dot: #b7a88f;
+  --tone-active-dot: #c47b3a;
+  --tone-ok-dot: #6f7d3d;
+  --tone-warn-dot: #c4891f;
+  --tone-error-dot: #b84334;
+
+  /* 阴影与圆角 */
+  --shadow-sm: 0 1px 3px rgba(74, 56, 26, 0.08);
+  --shadow: 0 10px 30px rgba(74, 56, 26, 0.12);
+  --shadow-lg: 0 24px 60px rgba(52, 38, 16, 0.2);
+  --radius-lg: 18px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --btn-h: 40px;
+  --btn-h-lg: 44px;
+
+  /* 间距系统：标题/控件/区块统一节奏 */
+  --space-3: 14px;
+  --stack-label: 12px;
+  --control-gap: 10px;
+  --section-gap: 12px;
+
+  /* 动效 */
+  --ease: cubic-bezier(0.22, 0.7, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 320ms;
+
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-top: #191510;
+    --bg-mid: #161310;
+    --bg-bottom: #100d0a;
+    --panel: rgba(41, 35, 27, 0.86);
+    --panel-strong: rgba(48, 41, 32, 0.94);
+    --surface-soft: rgba(56, 48, 38, 0.55);
+    --surface-strong: rgba(64, 55, 43, 0.9);
+    --line: rgba(255, 235, 200, 0.12);
+    --line-strong: rgba(255, 235, 200, 0.22);
+
+    --text: #ece3d3;
+    --text-strong: #f7f1e6;
+    --muted: #b3a288;
+    --muted-soft: #8d7f6a;
+
+    --accent: #c4a484;
+    --accent-strong: #d8b892;
+    --accent-soft: rgba(196, 164, 132, 0.14);
+    --accent-soft-hover: rgba(196, 164, 132, 0.22);
+    --accent-border: rgba(196, 164, 132, 0.34);
+    --accent-contrast: #1a140b;
+    --danger: #e07a6c;
+    --danger-strong: #ea9589;
+    --danger-soft: rgba(224, 122, 108, 0.14);
+    --warning: #d9a24e;
+    --warning-soft: rgba(217, 162, 78, 0.14);
+    --ok: #a3b06a;
+    --ok-soft: rgba(163, 176, 106, 0.14);
+
+    --tone-idle-dot: #7d715e;
+    --tone-active-dot: #d4924a;
+    --tone-ok-dot: #a3b06a;
+    --tone-warn-dot: #d9a24e;
+    --tone-error-dot: #e07a6c;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.55);
+  }
+}

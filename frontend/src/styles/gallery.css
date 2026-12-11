@@ -1,0 +1,401 @@
+/* ── 画廊：舞台头 / 截图网格（桌面双模式 + 移动端 6 列）/ Live 预览层 ── */
+
+.gallery-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.gallery-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gallery-heading {
+  min-width: 0;
+}
+
+.gallery-current-name {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gallery-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+}
+
+.gallery-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-soft);
+}
+
+.gallery-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── 截图网格 ── */
+
+.preview-grid {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  gap: 12px;
+  padding: 0;
+}
+
+/* 桌面：卡片外框固定——行高均分画廊框架，卡片撑满格子，图片在格内 contain。
+   不按图片比例定高（竖图会高过框架），也不让网格内部滚动：框架就是窗口大小。 */
+.preview-grid--desktop {
+  grid-template-columns: repeat(var(--preview-grid-columns, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+  align-items: stretch;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* 移动端：等格网格——每张卡片等宽等高。列数**定死**（竖屏 3、横屏 2，见
+   GalleryStage 的 gridStyle），形态只决定格子比例，不决定单张大小，所以同一屏内
+   不会出现横竖混排的参差，换视频也不会变尺寸；高度超出就整页滚动。 */
+.preview-grid--mobile {
+  grid-template-columns: repeat(var(--preview-grid-columns, 2), minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  height: auto;
+  align-content: start;
+}
+
+/* ── 截图槽 ── */
+
+.preview-slot {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+/* 格子一律单跨。行高/格高由所在网格给出：桌面靠 grid-auto-rows + align-items: stretch
+   撑满格子，移动端靠下面的 aspect-ratio 定比例（.preview-slot 已带 min-height: 0）。 */
+.preview-slot--grid {
+  grid-column: span 1;
+}
+
+/* 移动端等格：所有格子同一比例，图片用 object-fit: contain 落在格内 */
+.preview-grid--mobile-landscape .preview-slot--grid {
+  aspect-ratio: 16 / 9;
+}
+
+.preview-grid--mobile-portrait .preview-slot--grid {
+  aspect-ratio: 9 / 16;
+}
+
+.preview-placeholder .preview-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-placeholder-label {
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--muted-soft);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.preview-slot:hover {
+  box-shadow: var(--shadow);
+  border-color: var(--line-strong);
+}
+
+.preview-index {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 3;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(20, 14, 6, 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.preview-stage {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.preview-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.preview-img.is-loading {
+  background:
+    linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text) 7%, transparent) 50%, transparent 70%)
+      no-repeat 0 0 / 240% 100%,
+    var(--surface-strong);
+  animation: preview-skeleton 1.3s ease-in-out infinite;
+}
+
+@keyframes preview-skeleton {
+  0% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -130% 0;
+  }
+}
+
+/* ── Live 预览层（与截图同盒层叠对齐，无需 rect 测量） ── */
+
+.live-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+  pointer-events: none;
+  background: transparent;
+}
+
+.live-video.is-visible {
+  opacity: 1;
+}
+
+.preview-slot.is-live-active {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+}
+
+.live-spinner {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 3;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+  pointer-events: none;
+}
+
+.live-spinner.is-visible {
+  opacity: 1;
+  animation: live-spin 0.8s linear infinite;
+}
+
+@keyframes live-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.live-unlock {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  z-index: 4;
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.live-unlock.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+/* ── 空画布（无当前条） ── */
+
+.gallery-empty-stage {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 24px;
+  text-align: center;
+  border-radius: var(--radius);
+  border: 1px dashed var(--line-strong);
+  background:
+    radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 55%),
+    var(--surface-soft);
+}
+
+.gallery-empty-stage .gallery-empty-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-strong);
+}
+
+.gallery-empty-stage .gallery-empty-text {
+  max-width: 460px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.gallery-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.gallery-empty-actions button {
+  min-width: 120px;
+  min-height: 42px;
+}
+
+/* ── 空态提示（有网格但暂无截图） ── */
+
+/* 提示层覆盖在网格之上（挂在 .preview-grid 内，见 GalleryStage.vue） */
+.gallery-empty-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  border-radius: var(--radius);
+  /* 不透明底：底下是占位槽文字，半透明会让两层文字糊在一起 */
+  background: var(--panel-strong);
+  border: 1px dashed var(--line-strong);
+  pointer-events: none;
+}
+
+.gallery-empty-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.gallery-empty-text {
+  max-width: 420px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.gallery-empty-hint.is-loading .gallery-empty-title::after {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  text-align: left;
+  animation: empty-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes empty-dots {
+  0% {
+    content: "";
+  }
+  25% {
+    content: "·";
+  }
+  50% {
+    content: "· ·";
+  }
+  75%,
+  100% {
+    content: "· · ·";
+  }
+}
+
+/* ── 移动端画廊 ── */
+
+@media (max-width: 760px) {
+  /* 舞台高度由内容（标题 + 等格网格）决定，外框固定时不再需要撑高兜底 */
+  .gallery-stage {
+    padding: 12px;
+    gap: 10px;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .gallery-empty-stage {
+    min-height: 200px;
+    padding: 20px 16px;
+  }
+
+  .gallery-empty-stage .gallery-empty-title {
+    font-size: 17px;
+  }
+
+  /* 手机空态主 CTA 在底栏，画廊不再重复按钮 */
+  .gallery-empty-actions {
+    display: none;
+  }
+
+  .gallery-empty-hint {
+    min-height: 0;
+  }
+
+  .gallery-current-name {
+    font-size: 14.5px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
